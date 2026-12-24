@@ -2,12 +2,14 @@ package com.foxy.launcher;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.WallpaperManager;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.res.Configuration;
@@ -30,6 +32,10 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -37,6 +43,8 @@ import java.util.List;
 
 public class MainActivity extends Activity {
     private static final String THERMAL_CONTROL_PKG = "com.a33.thermalcontrol";
+    private static final String PREFS_NAME = "foxy_launcher_prefs";
+    private static final String KEY_DEFAULT_WP_SET = "foxy_default_wp_set";
 
     private CategoryStore categoryStore;
     private AppAdapter adapter;
@@ -103,6 +111,33 @@ public class MainActivity extends Activity {
         selectCategory(CategoryStore.CAT_ALL);
         setDrawerOpen(false);
         registerReceivers();
+        applyDefaultWallpaperOnce();
+    }
+
+    private void applyDefaultWallpaperOnce() {
+        SharedPreferences sp = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        if (sp.getBoolean(KEY_DEFAULT_WP_SET, false)) {
+            return;
+        }
+        List<File> files = WallpaperPickerActivity.listWallpaperFiles();
+        if (files.isEmpty()) {
+            return;
+        }
+        InputStream in = null;
+        try {
+            in = new FileInputStream(files.get(0));
+            WallpaperManager.getInstance(this).setStream(in);
+            sp.edit().putBoolean(KEY_DEFAULT_WP_SET, true).apply();
+            blurDirty = true;
+        } catch (Throwable ignored) {
+            // Do not crash on first run if wallpaper service is still initializing
+        } finally {
+            if (in != null) {
+                try {
+                    in.close();
+                } catch (IOException ignored) {}
+            }
+        }
     }
 
     private void setupEdgeToEdgeBars() {
@@ -346,10 +381,10 @@ public class MainActivity extends Activity {
                     public void onClick(DialogInterface dialog, int which) {
                         if (which == 0) {
                             try {
-                                Intent pick = new Intent(Intent.ACTION_SET_WALLPAPER);
-                                startActivity(Intent.createChooser(pick, "Choose Wallpaper"));
+                                Intent pick = new Intent(MainActivity.this, WallpaperPickerActivity.class);
+                                startActivity(pick);
                             } catch (Exception e) {
-                                Toast.makeText(MainActivity.this, "No wallpaper picker found", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(MainActivity.this, "Cannot open Wallpaper Picker", Toast.LENGTH_SHORT).show();
                             }
                         } else {
                             openSystemSettings();
