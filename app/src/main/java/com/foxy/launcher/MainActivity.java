@@ -21,6 +21,7 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.GridView;
+import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -46,7 +47,7 @@ public class MainActivity extends Activity {
 
     private TextView tvClock;
     private TextView tvTelemetryPill;
-    private Button btnSettings;
+    private ImageButton btnSettings;
     private Button tabGames;
     private Button tabBooks;
     private Button tabPc;
@@ -133,7 +134,7 @@ public class MainActivity extends Activity {
     private void bindViews() {
         tvClock = (TextView) findViewById(R.id.tv_clock);
         tvTelemetryPill = (TextView) findViewById(R.id.tv_telemetry_pill);
-        btnSettings = (Button) findViewById(R.id.btn_settings);
+        btnSettings = (ImageButton) findViewById(R.id.btn_settings);
 
         tabGames = (Button) findViewById(R.id.tab_games);
         tabBooks = (Button) findViewById(R.id.tab_books);
