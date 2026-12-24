@@ -17,6 +17,8 @@ release/*.idsig
 
 # Local reports / OS / IDE
 foxy_launcher_report.txt
+foxy_launcher_v101_report.txt
+launcher_*.png
 .gradle/
 .idea/
 *.iml
