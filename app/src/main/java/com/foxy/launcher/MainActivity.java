@@ -44,10 +44,22 @@ public class MainActivity extends Activity {
     private AppAdapter adapter;
     private final List<AppEntry> allApps = new ArrayList<AppEntry>();
     private String currentCategory = CategoryStore.CAT_ALL;
+    private boolean drawerOpen = false;
 
+    // Home screen views
+    private View wallpaperTouchArea;
     private TextView tvClock;
     private TextView tvTelemetryPill;
     private ImageButton btnSettings;
+    private Button dockGames;
+    private Button dockBooks;
+    private ImageButton dockDrawer;
+    private Button dockPc;
+    private Button dockThermal;
+
+    // Drawer overlay views
+    private View drawerOverlay;
+    private Button btnCloseDrawer;
     private Button tabGames;
     private Button tabBooks;
     private Button tabPc;
@@ -88,9 +100,19 @@ public class MainActivity extends Activity {
 
         reloadInstalledApps();
         selectCategory(CategoryStore.CAT_ALL);
+        setDrawerOpen(false);
         updateClock();
         updateTelemetryPill();
         registerPackageReceiver();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        // Pressing Home returns cleanly to the live-wallpaper Home Screen
+        if (drawerOpen) {
+            setDrawerOpen(false);
+        }
     }
 
     @Override
@@ -125,17 +147,25 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        // Home launcher stays on home screen; return to All Apps if on a sub-tab
-        if (!CategoryStore.CAT_ALL.equals(currentCategory)) {
-            selectCategory(CategoryStore.CAT_ALL);
+        if (drawerOpen) {
+            setDrawerOpen(false);
         }
     }
 
     private void bindViews() {
+        wallpaperTouchArea = findViewById(R.id.wallpaper_touch_area);
         tvClock = (TextView) findViewById(R.id.tv_clock);
         tvTelemetryPill = (TextView) findViewById(R.id.tv_telemetry_pill);
         btnSettings = (ImageButton) findViewById(R.id.btn_settings);
 
+        dockGames = (Button) findViewById(R.id.dock_games);
+        dockBooks = (Button) findViewById(R.id.dock_books);
+        dockDrawer = (ImageButton) findViewById(R.id.dock_drawer);
+        dockPc = (Button) findViewById(R.id.dock_pc);
+        dockThermal = (Button) findViewById(R.id.dock_thermal);
+
+        drawerOverlay = findViewById(R.id.drawer_overlay);
+        btnCloseDrawer = (Button) findViewById(R.id.btn_close_drawer);
         tabGames = (Button) findViewById(R.id.tab_games);
         tabBooks = (Button) findViewById(R.id.tab_books);
         tabPc = (Button) findViewById(R.id.tab_pc);
@@ -153,6 +183,15 @@ public class MainActivity extends Activity {
     }
 
     private void wireListeners() {
+        // Wallpaper long-press dialog
+        wallpaperTouchArea.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View v) {
+                showWallpaperMenu();
+                return true;
+            }
+        });
+
         tvTelemetryPill.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -163,11 +202,51 @@ public class MainActivity extends Activity {
         btnSettings.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                try {
-                    startActivity(new Intent(Settings.ACTION_SETTINGS));
-                } catch (Exception e) {
-                    Toast.makeText(MainActivity.this, "Cannot open Settings", Toast.LENGTH_SHORT).show();
-                }
+                openSystemSettings();
+            }
+        });
+
+        // Bottom dock buttons
+        dockGames.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openDrawerOn(CategoryStore.CAT_GAMES);
+            }
+        });
+
+        dockBooks.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openDrawerOn(CategoryStore.CAT_BOOKS);
+            }
+        });
+
+        dockDrawer.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openDrawerOn(CategoryStore.CAT_ALL);
+            }
+        });
+
+        dockPc.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openDrawerOn(CategoryStore.CAT_PC);
+            }
+        });
+
+        dockThermal.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                launchThermalControl();
+            }
+        });
+
+        // Drawer header + tabs
+        btnCloseDrawer.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                setDrawerOpen(false);
             }
         });
 
@@ -215,6 +294,46 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+    }
+
+    private void openDrawerOn(String category) {
+        selectCategory(category);
+        setDrawerOpen(true);
+    }
+
+    private void setDrawerOpen(boolean open) {
+        drawerOpen = open;
+        drawerOverlay.setVisibility(open ? View.VISIBLE : View.GONE);
+    }
+
+    private void showWallpaperMenu() {
+        final String[] items = {"Change Wallpaper", "System Settings"};
+        new AlertDialog.Builder(this)
+                .setTitle("FOXY OS Home")
+                .setItems(items, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        if (which == 0) {
+                            try {
+                                Intent pick = new Intent(Intent.ACTION_SET_WALLPAPER);
+                                startActivity(Intent.createChooser(pick, "Choose Wallpaper"));
+                            } catch (Exception e) {
+                                Toast.makeText(MainActivity.this, "No wallpaper picker found", Toast.LENGTH_SHORT).show();
+                            }
+                        } else {
+                            openSystemSettings();
+                        }
+                    }
+                })
+                .show();
+    }
+
+    private void openSystemSettings() {
+        try {
+            startActivity(new Intent(Settings.ACTION_SETTINGS));
+        } catch (Exception e) {
+            Toast.makeText(MainActivity.this, "Cannot open Settings", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void registerPackageReceiver() {
@@ -272,7 +391,7 @@ public class MainActivity extends Activity {
 
     private void styleTab(Button btn, boolean active) {
         btn.setBackgroundResource(active ? R.drawable.bg_tab_active : R.drawable.bg_tab_idle);
-        btn.setTextColor(active ? 0xFFF97316 : 0xFF94A3B8);
+        btn.setTextColor(active ? 0xFFF97316 : 0xFFCBD5E1);
     }
 
     private void applyFilter() {
@@ -288,7 +407,6 @@ public class MainActivity extends Activity {
             }
         }
 
-        // Guarantee Thermal Control shortcut card appears on PC Display tab
         if (CategoryStore.CAT_PC.equals(currentCategory) && !hasThermal) {
             filtered.add(0, new AppEntry(
                     THERMAL_CONTROL_PKG,

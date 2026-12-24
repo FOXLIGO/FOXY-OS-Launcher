@@ -3,11 +3,12 @@
     <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowShowWallpaper">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
         <item name="android:colorPrimary">@color/card_bg</item>
         <item name="android:colorPrimaryDark">@color/bg_dark</item>
         <item name="android:colorAccent">@color/fox_orange</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">#880F172A</item>
+        <item name="android:navigationBarColor">#660F172A</item>
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>
     </style>
