@@ -1,0 +1,26 @@
+# Keystore & secrets (NEVER commit)
+keystore/
+*.jks
+*.keystore
+*.p12
+*.env
+keystore.properties
+
+# Build outputs
+build/
+out/
+release/*.apk
+release/*.idsig
+*.apk
+*.dex
+*.class
+
+# Local reports / OS / IDE
+foxy_launcher_report.txt
+.gradle/
+.idea/
+*.iml
+Thumbs.db
+.DS_Store
+__pycache__/
+*.pyc

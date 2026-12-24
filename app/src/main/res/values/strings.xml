@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FOXY Launcher</string>
+    <string name="brand_title">FOXY OS</string>
+    <string name="tab_games">Games</string>
+    <string name="tab_books">Books</string>
+    <string name="tab_pc">PC Display</string>
+    <string name="tab_all">All Apps</string>
+    <string name="empty_category">No apps in this category yet.\nLong-press any app in All Apps to pin it here.</string>
+</resources>
