@@ -12,13 +12,18 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.View;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.GridView;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -50,6 +55,7 @@ public class MainActivity extends Activity {
     // Drawer overlay views
     private View drawerOverlay;
     private ImageView ivDrawerBlur;
+    private View drawerContent;
     private Button btnCloseDrawer;
     private Button tabGames;
     private Button tabBooks;
@@ -82,12 +88,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        setupEdgeToEdgeBars();
         setContentView(R.layout.activity_main);
 
         categoryStore = new CategoryStore(this);
         adapter = new AppAdapter(this);
 
         bindViews();
+        applySystemBarInsets();
         updateGridColumns(getResources().getConfiguration());
         wireListeners();
 
@@ -95,6 +103,72 @@ public class MainActivity extends Activity {
         selectCategory(CategoryStore.CAT_ALL);
         setDrawerOpen(false);
         registerReceivers();
+    }
+
+    private void setupEdgeToEdgeBars() {
+        Window window = getWindow();
+        window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS
+                | WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        window.setStatusBarColor(Color.TRANSPARENT);
+        window.setNavigationBarColor(Color.TRANSPARENT);
+        window.getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+        );
+    }
+
+    private void applySystemBarInsets() {
+        final int baseSidePad = dpToPx(14);
+        final int baseTopPad = dpToPx(12);
+        final int baseBotPad = dpToPx(10);
+        final int baseFabMargin = dpToPx(20);
+
+        // Apply fallback dimens immediately before first layout pass
+        int statusH = getSystemDimenPx("status_bar_height");
+        int navH = getSystemDimenPx("navigation_bar_height");
+        updateInsets(statusH, navH, 0, 0, baseSidePad, baseTopPad, baseBotPad, baseFabMargin);
+
+        View root = findViewById(R.id.root_container);
+        root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override
+            public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
+                updateInsets(
+                        insets.getSystemWindowInsetTop(),
+                        insets.getSystemWindowInsetBottom(),
+                        insets.getSystemWindowInsetLeft(),
+                        insets.getSystemWindowInsetRight(),
+                        baseSidePad,
+                        baseTopPad,
+                        baseBotPad,
+                        baseFabMargin
+                );
+                return insets;
+            }
+        });
+    }
+
+    private void updateInsets(int top, int bottom, int left, int right,
+                              int baseSide, int baseTop, int baseBot, int baseFabMargin) {
+        drawerContent.setPadding(
+                baseSide + left,
+                baseTop + top,
+                baseSide + right,
+                baseBot + bottom
+        );
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) btnAppDrawer.getLayoutParams();
+        lp.bottomMargin = baseFabMargin + bottom;
+        btnAppDrawer.setLayoutParams(lp);
+    }
+
+    private int getSystemDimenPx(String name) {
+        int resId = getResources().getIdentifier(name, "dimen", "android");
+        return resId > 0 ? getResources().getDimensionPixelSize(resId) : 0;
+    }
+
+    private int dpToPx(int dp) {
+        return Math.round(dp * getResources().getDisplayMetrics().density);
     }
 
     @Override
@@ -146,6 +220,7 @@ public class MainActivity extends Activity {
 
         drawerOverlay = findViewById(R.id.drawer_overlay);
         ivDrawerBlur = (ImageView) findViewById(R.id.iv_drawer_blur);
+        drawerContent = findViewById(R.id.drawer_content);
         btnCloseDrawer = (Button) findViewById(R.id.btn_close_drawer);
         tabGames = (Button) findViewById(R.id.tab_games);
         tabBooks = (Button) findViewById(R.id.tab_books);

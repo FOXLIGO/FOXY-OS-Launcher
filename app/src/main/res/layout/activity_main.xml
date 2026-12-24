@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root_container"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fitsSystemWindows="false"
     android:background="@android:color/transparent">
 
     <!-- ==================== ULTRA-CLEAN HOME SCREEN (100% live wallpaper) ==================== -->
@@ -9,6 +11,7 @@
         android:id="@+id/home_layer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:fitsSystemWindows="false"
         android:background="@android:color/transparent">
 
         <!-- Full-screen empty wallpaper touch target (long-press for Wallpaper / Settings) -->
@@ -40,6 +43,7 @@
         android:id="@+id/drawer_overlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:fitsSystemWindows="false"
         android:visibility="gone"
         android:clickable="true">
 
@@ -48,11 +52,13 @@
             android:id="@+id/iv_drawer_blur"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:fitsSystemWindows="false"
             android:scaleType="centerCrop"
             android:contentDescription="" />
 
-        <!-- Subtle dark-glass scrim (#990F172A) for crisp text & icon readability -->
+        <!-- Subtle dark-glass scrim (#990F172A) stretching edge-to-edge behind system bars -->
         <LinearLayout
+            android:id="@+id/drawer_content"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical"

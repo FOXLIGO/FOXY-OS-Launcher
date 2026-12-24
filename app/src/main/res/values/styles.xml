@@ -8,7 +8,7 @@
         <item name="android:colorPrimaryDark">@color/bg_dark</item>
         <item name="android:colorAccent">@color/fox_orange</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">#660F172A</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>
     </style>

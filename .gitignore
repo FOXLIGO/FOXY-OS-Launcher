@@ -19,6 +19,7 @@ release/*.idsig
 foxy_launcher_report.txt
 foxy_launcher_v101_report.txt
 foxy_launcher_v102_report.txt
+foxy_launcher_v103_report.txt
 launcher_*.png
 screenshots/
 .gradle/
