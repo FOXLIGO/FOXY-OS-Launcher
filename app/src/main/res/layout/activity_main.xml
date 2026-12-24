@@ -4,322 +4,185 @@
     android:layout_height="match_parent"
     android:background="@android:color/transparent">
 
-    <!-- ==================== HOME SCREEN LAYER (Transparent live wallpaper) ==================== -->
-    <LinearLayout
+    <!-- ==================== ULTRA-CLEAN HOME SCREEN (100% live wallpaper) ==================== -->
+    <FrameLayout
         android:id="@+id/home_layer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
         android:background="@android:color/transparent">
 
-        <!-- Compact Translucent Glass Top Bar (#660F172A + bottom divider) -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:background="@drawable/bg_topbar_glass"
-            android:paddingLeft="16dp"
-            android:paddingRight="14dp">
-
-            <ImageView
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:src="@mipmap/ic_launcher"
-                android:contentDescription="@string/app_name" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/brand_title"
-                android:textColor="@color/text_primary"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.06"
-                android:paddingStart="10dp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="•"
-                android:textColor="@color/fox_orange"
-                android:textSize="18sp"
-                android:paddingLeft="10dp"
-                android:paddingRight="10dp" />
-
-            <TextView
-                android:id="@+id/tv_clock"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="00:00"
-                android:textColor="@color/text_primary"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <!-- Live Temp & Clock Pill (taps launch Thermal Control) -->
-            <TextView
-                android:id="@+id/tv_telemetry_pill"
-                android:layout_width="wrap_content"
-                android:layout_height="32dp"
-                android:background="@drawable/bg_pill_telemetry"
-                android:gravity="center"
-                android:paddingLeft="14dp"
-                android:paddingRight="14dp"
-                android:text="--°C · --G · --M"
-                android:textColor="@color/accent_cyan"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:clickable="true"
-                android:focusable="true"
-                android:layout_marginEnd="8dp" />
-
-            <!-- Settings Gear Button (PNG drawable) -->
-            <ImageButton
-                android:id="@+id/btn_settings"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:background="@drawable/bg_settings_btn"
-                android:src="@drawable/ic_settings"
-                android:scaleType="fitCenter"
-                android:padding="6dp"
-                android:contentDescription="Settings" />
-        </LinearLayout>
-
-        <!-- Open Unobstructed Live Wallpaper Area (long-press for Wallpaper/Settings menu) -->
+        <!-- Full-screen empty wallpaper touch target (long-press for Wallpaper / Settings) -->
         <View
             android:id="@+id/wallpaper_touch_area"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
+            android:layout_height="match_parent"
             android:background="@android:color/transparent"
-            android:longClickable="true"
-            android:clickable="true" />
+            android:clickable="true"
+            android:longClickable="true" />
 
-        <!-- Floating Rounded Translucent Bottom Dock -->
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingBottom="14dp"
-            android:paddingLeft="16dp"
-            android:paddingRight="16dp">
+        <!-- Single floating Fox Orange App Drawer button anchored at bottom-center -->
+        <ImageButton
+            android:id="@+id/btn_app_drawer"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="20dp"
+            android:background="@drawable/bg_drawer_fab"
+            android:src="@drawable/ic_drawer"
+            android:scaleType="fitCenter"
+            android:padding="15dp"
+            android:elevation="6dp"
+            android:contentDescription="App Drawer" />
+    </FrameLayout>
 
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="62dp"
-                android:layout_gravity="center_horizontal"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:background="@drawable/bg_dock"
-                android:paddingLeft="14dp"
-                android:paddingRight="14dp">
-
-                <Button
-                    android:id="@+id/dock_games"
-                    android:layout_width="wrap_content"
-                    android:layout_height="44dp"
-                    android:minWidth="84dp"
-                    android:background="@drawable/bg_dock_btn"
-                    android:text="Games"
-                    android:textColor="@color/text_primary"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    android:textAllCaps="false"
-                    android:paddingLeft="10dp"
-                    android:paddingRight="10dp" />
-
-                <Button
-                    android:id="@+id/dock_books"
-                    android:layout_width="wrap_content"
-                    android:layout_height="44dp"
-                    android:minWidth="84dp"
-                    android:background="@drawable/bg_dock_btn"
-                    android:text="Books"
-                    android:textColor="@color/text_primary"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    android:textAllCaps="false"
-                    android:paddingLeft="10dp"
-                    android:paddingRight="10dp" />
-
-                <!-- Prominent Center Fox Orange App Drawer Button -->
-                <ImageButton
-                    android:id="@+id/dock_drawer"
-                    android:layout_width="50dp"
-                    android:layout_height="50dp"
-                    android:layout_marginLeft="10dp"
-                    android:layout_marginRight="10dp"
-                    android:background="@drawable/bg_drawer_fab"
-                    android:src="@drawable/ic_drawer"
-                    android:scaleType="fitCenter"
-                    android:padding="13dp"
-                    android:contentDescription="App Drawer" />
-
-                <Button
-                    android:id="@+id/dock_pc"
-                    android:layout_width="wrap_content"
-                    android:layout_height="44dp"
-                    android:minWidth="92dp"
-                    android:background="@drawable/bg_dock_btn"
-                    android:text="PC Display"
-                    android:textColor="@color/text_primary"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    android:textAllCaps="false"
-                    android:paddingLeft="10dp"
-                    android:paddingRight="10dp" />
-
-                <Button
-                    android:id="@+id/dock_thermal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="44dp"
-                    android:minWidth="84dp"
-                    android:background="@drawable/bg_dock_btn"
-                    android:text="Thermal"
-                    android:textColor="@color/accent_cyan"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    android:textAllCaps="false"
-                    android:paddingLeft="10dp"
-                    android:paddingRight="10dp" />
-            </LinearLayout>
-        </FrameLayout>
-    </LinearLayout>
-
-    <!-- ==================== APP DRAWER OVERLAY (#D90F172A translucent glass) ==================== -->
-    <LinearLayout
+    <!-- ==================== APP DRAWER OVERLAY (Real blurred wallpaper + glass scrim) ==================== -->
+    <FrameLayout
         android:id="@+id/drawer_overlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:background="@drawable/bg_drawer_overlay"
-        android:paddingLeft="14dp"
-        android:paddingRight="14dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="10dp"
         android:visibility="gone"
         android:clickable="true">
 
-        <!-- Drawer Header -->
+        <!-- Blurred wallpaper image layer (fallback #D90F172A set in Java if null) -->
+        <ImageView
+            android:id="@+id/iv_drawer_blur"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:contentDescription="" />
+
+        <!-- Subtle dark-glass scrim (#990F172A) for crisp text & icon readability -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingLeft="4dp"
-            android:paddingRight="2dp"
-            android:layout_marginBottom="8dp">
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:background="#990F172A"
+            android:paddingLeft="14dp"
+            android:paddingRight="14dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="10dp">
 
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="APP DRAWER"
-                android:textColor="@color/text_primary"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.08" />
-
-            <Button
-                android:id="@+id/btn_close_drawer"
-                android:layout_width="wrap_content"
-                android:layout_height="34dp"
-                android:background="@drawable/bg_tab_idle"
-                android:text="Home  ✕"
-                android:textColor="@color/text_primary"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:textAllCaps="false"
-                android:paddingLeft="14dp"
-                android:paddingRight="14dp" />
-        </LinearLayout>
-
-        <!-- 4 Category Tabs -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="40dp"
-            android:orientation="horizontal"
-            android:layout_marginBottom="10dp">
-
-            <Button
-                android:id="@+id/tab_games"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/bg_tab_idle"
-                android:text="@string/tab_games"
-                android:textColor="@color/text_secondary"
-                android:textSize="13sp"
-                android:textStyle="bold" />
-
-            <Button
-                android:id="@+id/tab_books"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/bg_tab_idle"
-                android:text="@string/tab_books"
-                android:textColor="@color/text_secondary"
-                android:textSize="13sp"
-                android:textStyle="bold" />
-
-            <Button
-                android:id="@+id/tab_pc"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/bg_tab_idle"
-                android:text="@string/tab_pc"
-                android:textColor="@color/text_secondary"
-                android:textSize="13sp"
-                android:textStyle="bold" />
-
-            <Button
-                android:id="@+id/tab_all"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="@drawable/bg_tab_active"
-                android:text="@string/tab_all"
-                android:textColor="@color/fox_orange"
-                android:textSize="13sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <!-- App Grid -->
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1">
-
-            <GridView
-                android:id="@+id/grid_apps"
+            <!-- Clean Drawer Header -->
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:numColumns="5"
-                android:horizontalSpacing="10dp"
-                android:verticalSpacing="10dp"
-                android:stretchMode="columnWidth"
-                android:listSelector="@android:color/transparent"
-                android:scrollbarStyle="outsideOverlay"
-                android:clipToPadding="false"
-                android:paddingBottom="8dp" />
+                android:layout_height="44dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingLeft="4dp"
+                android:paddingRight="2dp"
+                android:layout_marginBottom="8dp">
 
-            <TextView
-                android:id="@+id/tv_empty"
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="APP DRAWER"
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.08" />
+
+                <Button
+                    android:id="@+id/btn_close_drawer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:background="@drawable/bg_tab_idle"
+                    android:text="Home  ×"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:textAllCaps="false"
+                    android:paddingLeft="14dp"
+                    android:paddingRight="14dp" />
+            </LinearLayout>
+
+            <!-- 4 Category Tabs -->
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:gravity="center"
-                android:text="@string/empty_category"
-                android:textColor="@color/text_muted"
-                android:textSize="14sp"
-                android:lineSpacingExtra="4dp"
-                android:visibility="gone" />
-        </FrameLayout>
-    </LinearLayout>
+                android:layout_height="40dp"
+                android:orientation="horizontal"
+                android:layout_marginBottom="10dp">
+
+                <Button
+                    android:id="@+id/tab_games"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_tab_idle"
+                    android:text="@string/tab_games"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/tab_books"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_tab_idle"
+                    android:text="@string/tab_books"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/tab_pc"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_tab_idle"
+                    android:text="@string/tab_pc"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/tab_all"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_tab_active"
+                    android:text="@string/tab_all"
+                    android:textColor="@color/fox_orange"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- App Grid -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <GridView
+                    android:id="@+id/grid_apps"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:numColumns="5"
+                    android:horizontalSpacing="10dp"
+                    android:verticalSpacing="10dp"
+                    android:stretchMode="columnWidth"
+                    android:listSelector="@android:color/transparent"
+                    android:scrollbarStyle="outsideOverlay"
+                    android:clipToPadding="false"
+                    android:paddingBottom="8dp" />
+
+                <TextView
+                    android:id="@+id/tv_empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:text="@string/empty_category"
+                    android:textColor="@color/text_muted"
+                    android:textSize="14sp"
+                    android:lineSpacingExtra="4dp"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </LinearLayout>
+    </FrameLayout>
 
 </FrameLayout>

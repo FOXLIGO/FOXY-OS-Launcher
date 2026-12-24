@@ -82,12 +82,12 @@ jobs:
           cd build/dex
           zip -u ../apk/with-dex.apk classes.dex
           cd ../..
-          "$BT/zipalign" -f -p 4 build/apk/with-dex.apk build/apk/FOXYLauncher-v1.0.1-unsigned.apk
-          ls -lh build/apk/FOXYLauncher-v1.0.1-unsigned.apk
+          "$BT/zipalign" -f -p 4 build/apk/with-dex.apk build/apk/FOXYLauncher-v1.0.2-unsigned.apk
+          ls -lh build/apk/FOXYLauncher-v1.0.2-unsigned.apk
 
       - name: Upload unsigned release APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: FOXYLauncher-unsigned-release
-          path: build/apk/FOXYLauncher-v1.0.1-unsigned.apk
+          path: build/apk/FOXYLauncher-v1.0.2-unsigned.apk
           retention-days: 30

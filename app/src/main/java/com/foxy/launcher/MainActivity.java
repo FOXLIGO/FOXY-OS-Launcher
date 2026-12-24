@@ -11,34 +11,27 @@ import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.res.Configuration;
+import android.graphics.Bitmap;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.provider.Settings;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.GridView;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 
 public class MainActivity extends Activity {
     private static final String THERMAL_CONTROL_PKG = "com.a33.thermalcontrol";
-    private static final long TELEMETRY_INTERVAL_MS = 3000L;
-
-    private final Handler handler = new Handler(Looper.getMainLooper());
-    private final SimpleDateFormat clockFormat = new SimpleDateFormat("HH:mm", Locale.US);
 
     private CategoryStore categoryStore;
     private AppAdapter adapter;
@@ -46,19 +39,17 @@ public class MainActivity extends Activity {
     private String currentCategory = CategoryStore.CAT_ALL;
     private boolean drawerOpen = false;
 
+    // Blurred wallpaper cache (invalidated on ACTION_WALLPAPER_CHANGED)
+    private Bitmap blurredWallpaper = null;
+    private boolean blurDirty = true;
+
     // Home screen views
     private View wallpaperTouchArea;
-    private TextView tvClock;
-    private TextView tvTelemetryPill;
-    private ImageButton btnSettings;
-    private Button dockGames;
-    private Button dockBooks;
-    private ImageButton dockDrawer;
-    private Button dockPc;
-    private Button dockThermal;
+    private ImageButton btnAppDrawer;
 
     // Drawer overlay views
     private View drawerOverlay;
+    private ImageView ivDrawerBlur;
     private Button btnCloseDrawer;
     private Button tabGames;
     private Button tabBooks;
@@ -67,22 +58,24 @@ public class MainActivity extends Activity {
     private GridView gridApps;
     private TextView tvEmpty;
 
-    private boolean receiverRegistered = false;
-
-    private final Runnable periodicTick = new Runnable() {
-        @Override
-        public void run() {
-            updateClock();
-            updateTelemetryPill();
-            handler.postDelayed(this, TELEMETRY_INTERVAL_MS);
-        }
-    };
+    private boolean pkgReceiverRegistered = false;
+    private boolean wallReceiverRegistered = false;
 
     private final BroadcastReceiver packageReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
             reloadInstalledApps();
             applyFilter();
+        }
+    };
+
+    private final BroadcastReceiver wallpaperReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            blurDirty = true;
+            if (drawerOpen) {
+                refreshDrawerBlur();
+            }
         }
     };
 
@@ -101,40 +94,35 @@ public class MainActivity extends Activity {
         reloadInstalledApps();
         selectCategory(CategoryStore.CAT_ALL);
         setDrawerOpen(false);
-        updateClock();
-        updateTelemetryPill();
-        registerPackageReceiver();
+        registerReceivers();
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        // Pressing Home returns cleanly to the live-wallpaper Home Screen
+        // Pressing Home returns cleanly to the wallpaper Home Screen
         if (drawerOpen) {
             setDrawerOpen(false);
         }
     }
 
     @Override
-    protected void onResume() {
-        super.onResume();
-        handler.removeCallbacks(periodicTick);
-        handler.post(periodicTick);
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
-        handler.removeCallbacks(periodicTick);
-    }
-
-    @Override
     protected void onDestroy() {
-        if (receiverRegistered) {
+        if (pkgReceiverRegistered) {
             try {
                 unregisterReceiver(packageReceiver);
             } catch (IllegalArgumentException ignored) {}
-            receiverRegistered = false;
+            pkgReceiverRegistered = false;
+        }
+        if (wallReceiverRegistered) {
+            try {
+                unregisterReceiver(wallpaperReceiver);
+            } catch (IllegalArgumentException ignored) {}
+            wallReceiverRegistered = false;
+        }
+        if (blurredWallpaper != null && !blurredWallpaper.isRecycled()) {
+            blurredWallpaper.recycle();
+            blurredWallpaper = null;
         }
         super.onDestroy();
     }
@@ -154,17 +142,10 @@ public class MainActivity extends Activity {
 
     private void bindViews() {
         wallpaperTouchArea = findViewById(R.id.wallpaper_touch_area);
-        tvClock = (TextView) findViewById(R.id.tv_clock);
-        tvTelemetryPill = (TextView) findViewById(R.id.tv_telemetry_pill);
-        btnSettings = (ImageButton) findViewById(R.id.btn_settings);
-
-        dockGames = (Button) findViewById(R.id.dock_games);
-        dockBooks = (Button) findViewById(R.id.dock_books);
-        dockDrawer = (ImageButton) findViewById(R.id.dock_drawer);
-        dockPc = (Button) findViewById(R.id.dock_pc);
-        dockThermal = (Button) findViewById(R.id.dock_thermal);
+        btnAppDrawer = (ImageButton) findViewById(R.id.btn_app_drawer);
 
         drawerOverlay = findViewById(R.id.drawer_overlay);
+        ivDrawerBlur = (ImageView) findViewById(R.id.iv_drawer_blur);
         btnCloseDrawer = (Button) findViewById(R.id.btn_close_drawer);
         tabGames = (Button) findViewById(R.id.tab_games);
         tabBooks = (Button) findViewById(R.id.tab_books);
@@ -183,7 +164,6 @@ public class MainActivity extends Activity {
     }
 
     private void wireListeners() {
-        // Wallpaper long-press dialog
         wallpaperTouchArea.setOnLongClickListener(new View.OnLongClickListener() {
             @Override
             public boolean onLongClick(View v) {
@@ -192,57 +172,13 @@ public class MainActivity extends Activity {
             }
         });
 
-        tvTelemetryPill.setOnClickListener(new View.OnClickListener() {
+        btnAppDrawer.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                launchThermalControl();
+                setDrawerOpen(true);
             }
         });
 
-        btnSettings.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                openSystemSettings();
-            }
-        });
-
-        // Bottom dock buttons
-        dockGames.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                openDrawerOn(CategoryStore.CAT_GAMES);
-            }
-        });
-
-        dockBooks.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                openDrawerOn(CategoryStore.CAT_BOOKS);
-            }
-        });
-
-        dockDrawer.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                openDrawerOn(CategoryStore.CAT_ALL);
-            }
-        });
-
-        dockPc.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                openDrawerOn(CategoryStore.CAT_PC);
-            }
-        });
-
-        dockThermal.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                launchThermalControl();
-            }
-        });
-
-        // Drawer header + tabs
         btnCloseDrawer.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -296,14 +232,34 @@ public class MainActivity extends Activity {
         });
     }
 
-    private void openDrawerOn(String category) {
-        selectCategory(category);
-        setDrawerOpen(true);
-    }
-
     private void setDrawerOpen(boolean open) {
         drawerOpen = open;
-        drawerOverlay.setVisibility(open ? View.VISIBLE : View.GONE);
+        if (open) {
+            refreshDrawerBlur();
+            btnAppDrawer.setVisibility(View.GONE);
+            drawerOverlay.setVisibility(View.VISIBLE);
+        } else {
+            drawerOverlay.setVisibility(View.GONE);
+            btnAppDrawer.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void refreshDrawerBlur() {
+        if (blurDirty || blurredWallpaper == null || blurredWallpaper.isRecycled()) {
+            Bitmap fresh = WallpaperBlurHelper.createBlurredWallpaper(this);
+            if (blurredWallpaper != null && !blurredWallpaper.isRecycled()) {
+                blurredWallpaper.recycle();
+            }
+            blurredWallpaper = fresh;
+            blurDirty = false;
+        }
+        if (blurredWallpaper != null) {
+            ivDrawerBlur.setBackgroundColor(0x00000000);
+            ivDrawerBlur.setImageBitmap(blurredWallpaper);
+        } else {
+            ivDrawerBlur.setImageDrawable(null);
+            ivDrawerBlur.setBackgroundColor(0xD90F172A);
+        }
     }
 
     private void showWallpaperMenu() {
@@ -336,14 +292,18 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void registerPackageReceiver() {
-        IntentFilter filter = new IntentFilter();
-        filter.addAction(Intent.ACTION_PACKAGE_ADDED);
-        filter.addAction(Intent.ACTION_PACKAGE_REMOVED);
-        filter.addAction(Intent.ACTION_PACKAGE_REPLACED);
-        filter.addDataScheme("package");
-        registerReceiver(packageReceiver, filter);
-        receiverRegistered = true;
+    private void registerReceivers() {
+        IntentFilter pkgFilter = new IntentFilter();
+        pkgFilter.addAction(Intent.ACTION_PACKAGE_ADDED);
+        pkgFilter.addAction(Intent.ACTION_PACKAGE_REMOVED);
+        pkgFilter.addAction(Intent.ACTION_PACKAGE_REPLACED);
+        pkgFilter.addDataScheme("package");
+        registerReceiver(packageReceiver, pkgFilter);
+        pkgReceiverRegistered = true;
+
+        IntentFilter wallFilter = new IntentFilter(Intent.ACTION_WALLPAPER_CHANGED);
+        registerReceiver(wallpaperReceiver, wallFilter);
+        wallReceiverRegistered = true;
     }
 
     private void reloadInstalledApps() {
@@ -499,13 +459,5 @@ public class MainActivity extends Activity {
                     }
                 })
                 .show();
-    }
-
-    private void updateClock() {
-        tvClock.setText(clockFormat.format(new Date()));
-    }
-
-    private void updateTelemetryPill() {
-        tvTelemetryPill.setText(TelemetryReader.readPillText());
     }
 }
